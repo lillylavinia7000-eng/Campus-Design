@@ -1,0 +1,20 @@
+# Campus grading database and SSH firewall policy
+#
+# Replace these source CIDRs if the assignment topology uses different
+# student, faculty, and IT-admin networks.
+*filter
+:FORWARD ACCEPT [0:0]
+:INPUT ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+
+# Faculty may use PostgreSQL on the grading database.
+-A FORWARD -s 10.10.20.0/24 -d 10.10.40.100/32 -p tcp --dport 5432 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+-A FORWARD -d 10.10.40.100/32 -p tcp --dport 5432 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+-A FORWARD -d 10.10.40.100/32 -p tcp --dport 5432 -j DROP
+
+# The IT-admin subnet may reach SSH for authorized administration.
+-A FORWARD -s 10.10.30.0/24 -d 10.10.40.100/32 -p tcp --dport 22 -m conntrack --ctstate NEW,ESTABLISHED -j ACCEPT
+-A FORWARD -d 10.10.40.100/32 -p tcp --dport 22 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+-A FORWARD -d 10.10.40.100/32 -p tcp --dport 22 -j DROP
+
+COMMIT
